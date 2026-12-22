@@ -52,13 +52,10 @@ python -m pdf_studio
 
 项目处于持续开发阶段。阅读、页面管理、批注、水印、页眉页脚、表单、压缩、附件和本地签名已有可运行实现；复杂文字排版、XFA 表单、跨阅读器兼容性以及 Linux 打包仍在完善。
 
-完整的功能状态、限制和验收记录见[功能矩阵](docs/wps-feature-matrix.md)。
+
 
 GitHub Actions 会生成 macOS `.app` 压缩包和 Windows x64 便携目录；目前还没有 `.dmg` 或 Windows 安装器。
 
-## 截图说明
-
-README 中的图片来自项目当前代码生成的界面截图，用于展示产品布局和交互方向。它们是 PDF Studio 自己的界面，不是 WPS PDF 或 PDFgear 的截图。
 
 ## 开发与测试
 
