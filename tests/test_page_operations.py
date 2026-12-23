@@ -357,7 +357,7 @@ class PageOperationsTest(unittest.TestCase):
         self.assertIn("一级书签", dialog.summary.text())
         dialog.add_watermark.setChecked(True)
         self.assertTrue(dialog.continue_button.isEnabled())
-        self.assertIn("本地图片水印", dialog.summary.text())
+        self.assertIn("图片水印", dialog.summary.text())
         dialog.watermark_text.setText("内部研究")
         self.assertTrue(dialog.continue_button.isEnabled())
         self.assertEqual(dialog.specification()["watermark"], "内部研究")

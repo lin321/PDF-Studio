@@ -654,7 +654,7 @@ class PageCanvas(QWidget):
             painter.setPen(QColor('#697487'))
             painter.setFont(QFont('Arial', 12))
             painter.drawText(QRectF(card.left(), card.top() + 130, card.width(), 24),
-                             Qt.AlignmentFlag.AlignCenter, '打开本地文件，或将 PDF 拖入此处')
+                             Qt.AlignmentFlag.AlignCenter, '打开文件，或将 PDF 拖入此处')
             painter.setPen(QColor('#9aa2af'))
             painter.setFont(QFont('Arial', 11))
             painter.drawText(QRectF(card.left(), card.top() + 177, card.width(), 24),

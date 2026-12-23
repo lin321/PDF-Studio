@@ -1077,7 +1077,7 @@ class ReadingModesTest(unittest.TestCase):
         w = self.window
         w._switch_tab(5)
         tools = {label: button for button, label in w._ribbon_tools}
-        self.assertNotIn("本地朗读", tools)
+        self.assertNotIn("朗读", tools)
         self.assertNotIn("停止朗读", tools)
 
     def test_canceling_pending_text_restores_canvas_tool_buttons(self):

@@ -24,7 +24,7 @@ ICON_NAMES = {
     "隐藏批注": "hide", "数字签名": "signature", "验证签名": "verify", "密码保护": "lock",
     "插入符": "caret", "替换符": "replace", "批注样式": "edit", "批注显示": "visibility",
     "填写表单": "form", "点击表单": "clickform", "查找文本": "search", "提取文本": "text_extract",
-    "提取图片": "extract", "本地朗读": "play", "停止朗读": "stop",
+    "提取图片": "extract", "朗读": "play", "停止朗读": "stop",
     "全屏": "fullscreen", "文档属性": "info", "书签": "bookmark", "缩略图": "pages",
     "搜索": "search", "批注": "note", "附件": "attachment",
     "手型": "hand", "选择": "select",

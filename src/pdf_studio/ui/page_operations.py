@@ -401,7 +401,7 @@ class ExtractPagesDialog(QDialog):
         title = QLabel("选择页面和导出方式")
         title.setObjectName("extractTitle")
         root.addWidget(title)
-        subtitle = QLabel("导出的页面会另存为本地 PDF；源文档仅在勾选删除选项时修改。")
+        subtitle = QLabel("导出的页面会另存为 PDF；源文档仅在勾选删除选项时修改。")
         subtitle.setObjectName("extractSubtitle")
         root.addWidget(subtitle)
         form = QFormLayout()
@@ -420,7 +420,7 @@ class ExtractPagesDialog(QDialog):
 
         self.add_watermark = QCheckBox("为提取的页面添加水印")
         self.watermark_text = QLineEdit()
-        self.watermark_text.setPlaceholderText("可先输入水印文字，也可在下一步选择本地图片")
+        self.watermark_text.setPlaceholderText("可先输入水印文字，也可在下一步选择图片")
         self.watermark_text.setEnabled(False)
         form.addRow(self.add_watermark)
         form.addRow("水印内容：", self.watermark_text)
@@ -521,7 +521,7 @@ class ExtractPagesDialog(QDialog):
 
         notes = [f"共提取 {len(pages)} 页；{destination}。"]
         if self.add_watermark.isChecked():
-            notes.append("下一步可选择文字或本地图片水印；水印只写入新生成的文件。")
+            notes.append("下一步可选择文字或图片水印；水印只写入新生成的文件。")
         if self.image_only.isChecked():
             notes.append(
                 f"页面将按 {self.image_dpi.value()} DPI 扁平化为图像；文字不可搜索或复制，"
@@ -723,7 +723,7 @@ class AddPagesDialog(QDialog):
         root = QVBoxLayout(self)
         root.setContentsMargins(22, 20, 22, 18)
         root.setSpacing(12)
-        title = QLabel("选择要合并的本地 PDF")
+        title = QLabel("选择要合并的 PDF")
         title.setObjectName("addTitle")
         root.addWidget(title)
         subtitle = QLabel("可调整文件顺序和每个来源文件的页码范围；确认后一次性插入。")

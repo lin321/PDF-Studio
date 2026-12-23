@@ -1,4 +1,4 @@
-"""Local, offline speech using the operating system speech engine."""
+"""Speech using the operating system speech engine."""
 import re
 import shutil
 import subprocess
@@ -32,7 +32,7 @@ def local_voices():
 class SpeechDialog(QDialog):
     def __init__(self, page_count, current_page, has_selection=False, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("本地朗读")
+        self.setWindowTitle("朗读")
         self.resize(460, 260)
         form = QFormLayout(self)
         self.scope = QComboBox()
@@ -59,7 +59,7 @@ class SpeechDialog(QDialog):
         self.rate.setValue(180)
         self.rate.setSuffix(" 词/分钟")
         form.addRow("语速", self.rate)
-        note = QLabel("使用本机系统语音，不上传文档。音色取决于系统已安装的语音包。")
+        note = QLabel("使用系统语音，不上传文档。音色取决于系统已安装的语音包。")
         note.setWordWrap(True)
         form.addRow(note)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
@@ -120,7 +120,7 @@ class LocalSpeechPlayer(QObject):
             if voice:
                 args += ["-v", str(voice)]
             return program, args + [text]
-        raise RuntimeError("此平台暂未接入本地 PDF 朗读程序")
+        raise RuntimeError("此平台暂未接入 PDF 朗读程序")
 
     def speak(self, text):
         try:

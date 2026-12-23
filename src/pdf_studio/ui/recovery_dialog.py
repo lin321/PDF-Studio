@@ -1,4 +1,4 @@
-"""Review a crash-recovery snapshot before saving a separate local copy."""
+"""Review a crash-recovery snapshot before saving a separate copy."""
 from datetime import datetime
 from pathlib import Path
 
@@ -15,7 +15,7 @@ class RecoveryPreviewDialog(QDialog):
         super().__init__(parent)
         self.snapshot_path = Path(snapshot_path)
         self.recovery_record = dict(recovery_record)
-        self.setWindowTitle("预览本地恢复副本")
+        self.setWindowTitle("预览恢复副本")
         self.resize(620, 590)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 18, 22, 18)
@@ -50,7 +50,7 @@ class RecoveryPreviewDialog(QDialog):
         layout.addWidget(self.document_summary)
         self._load_preview()
 
-        note = QLabel("保存将创建一个单独的本地文件，不会覆盖原始 PDF 或恢复记录。")
+        note = QLabel("保存将创建一个单独的文件，不会覆盖原始 PDF 或恢复记录。")
         note.setWordWrap(True)
         layout.addWidget(note)
         self.buttons = QDialogButtonBox()

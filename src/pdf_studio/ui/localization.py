@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 from pdf_studio.ui.dialog_controls import DIALOG_CONTROL_STYLE
 
 
-APP_DISPLAY_NAME = "本地 PDF 编辑器"
+APP_DISPLAY_NAME = "PDF Studio"
 
 # Qt's shipped Chinese catalog leaves some file-dialog strings untranslated.
 # This also covers the core controls if a distribution omits its .qm files.

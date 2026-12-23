@@ -1,4 +1,4 @@
-"""Manageable local text/image watermarks with a rendered page preview."""
+"""Manageable text/image watermarks with a rendered page preview."""
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPixmap
@@ -41,7 +41,7 @@ class WatermarkDialog(QDialog):
         root.addWidget(title)
         hint = QLabel("水印仅添加到本次提取的全部页面；设置和预览不会修改源文档。"
                       if self._export_pages is not None else
-                      "选择文字或本地图片，可更新、删除、撤销和重做；预览不会修改原文档。")
+                      "选择文字或图片，可更新、删除、撤销和重做；预览不会修改原文档。")
         hint.setObjectName("dialogHint")
         root.addWidget(hint)
 
@@ -97,7 +97,7 @@ class WatermarkDialog(QDialog):
         self.image_source_row.setLayout(image_row)
         self.image_path = QLineEdit()
         self.image_path.setReadOnly(True)
-        self.image_path.setPlaceholderText("选择本地 PNG、JPG、BMP 或 TIF 图片")
+        self.image_path.setPlaceholderText("选择 PNG、JPG、BMP 或 TIF 图片")
         image_row.addWidget(self.image_path, 1)
         self.choose_image = QPushButton("选择图片…")
         self.choose_image.clicked.connect(self._choose_image)

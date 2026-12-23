@@ -2004,7 +2004,7 @@ class PdfDocument:
             else:
                 path = Path(value.get("image_path", ""))
                 if not path.is_file():
-                    raise ValueError("请选择本地水印图片")
+                    raise ValueError("请选择水印图片")
                 if path.stat().st_size > 64 * 1024 * 1024:
                     raise ValueError("水印图片不能超过 64 MB")
                 data = path.read_bytes()
@@ -3256,7 +3256,7 @@ class PdfDocument:
         path = Path(path)
         data = path.read_bytes()
         if path.name in self._document.embfile_names():
-            raise ValueError("文档中已有同名附件，请先删除旧附件或重命名本地文件")
+            raise ValueError("文档中已有同名附件，请先删除旧附件或重命名文件")
         with self._edit():
             self._document.embfile_add(path.name, data, filename=path.name, ufilename=path.name)
 
@@ -3425,13 +3425,13 @@ class PdfDocument:
             raise PermissionError("签名文档保持只读，不创建可误认为已签名的恢复副本")
         destination = Path(output).expanduser()
         if destination.is_symlink():
-            raise ValueError("本地恢复副本不能写入符号链接")
+            raise ValueError("恢复副本不能写入符号链接")
         if self.path:
             source = Path(self.path).resolve()
             if (destination.resolve() == source or
                     (destination.exists() and self.path.exists()
                      and destination.samefile(self.path))):
-                raise ValueError("本地恢复副本不能覆盖原始文件")
+                raise ValueError("恢复副本不能覆盖原始文件")
         self._atomic_write(
             self._document, destination, resolve_destination=False,
             encryption=pdf.PDF_ENCRYPT_KEEP)

@@ -68,7 +68,7 @@ class ReplacePagesDialog(QDialog):
         source_row = QHBoxLayout()
         self.source_name = QLineEdit()
         self.source_name.setReadOnly(True)
-        self.source_name.setPlaceholderText("选择一个本地 PDF 文件")
+        self.source_name.setPlaceholderText("选择一个 PDF 文件")
         choose = QPushButton("选择文件…")
         choose.clicked.connect(self.choose_source)
         source_row.addWidget(self.source_name, 1)

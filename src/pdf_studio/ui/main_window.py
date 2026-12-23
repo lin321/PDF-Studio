@@ -552,7 +552,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         install_chinese_ui(QApplication.instance())
         self.setWindowIcon(application_icon())
-        self.setWindowTitle("本地 PDF 编辑器")
+        self.setWindowTitle("PDF Studio")
         self.resize(1440, 930)
         self.setAcceptDrops(True)
         self.document = None
@@ -683,7 +683,6 @@ class MainWindow(QMainWindow):
         self._recovery_timer.start()
         self._refresh_actions()
         self.statusBar().hide()
-        self._set_status("本地离线处理 · 文件不会上传")
 
     def _make_view(self):
         root = QWidget()
@@ -1065,10 +1064,7 @@ class MainWindow(QMainWindow):
             "last", "最后一页", self.last_page)
         footer_layout.addWidget(self.last_page_button)
         footer_layout.addSpacing(20)
-        self.local_badge = QLabel("● 本地离线")
-        self.local_badge.setObjectName("localBadge")
-        footer_layout.addWidget(self.local_badge)
-        self.status_message = QLabel("文件不会上传")
+        self.status_message = QLabel("")
         self.status_message.setObjectName("statusMessage")
         footer_layout.addWidget(self.status_message)
         footer_layout.addStretch(1)
@@ -1162,7 +1158,6 @@ class MainWindow(QMainWindow):
             QScrollArea#ribbonScroll { background:#ffffff; border:0; }
             QScrollArea#documentViewport { background:#eef0f3; border:0; }
             QWidget#statusStrip { background:#ffffff; border-top:1px solid #dfe3e8; }
-            QLabel#localBadge { color:#43894e; padding:0 12px; }
             QLabel#statusMessage { color:#697487; padding:0 8px; }
             QLineEdit { border:1px solid #d8dde5; border-radius:6px; background:#fbfcfe; padding:6px 9px; color:#303846; }
             QLineEdit:focus { border:1px solid #e52467; background:#ffffff; }
@@ -1698,7 +1693,7 @@ class MainWindow(QMainWindow):
             menu.addAction("另存为…", self.save_as, QKeySequence.StandardKey.SaveAs)
             menu.addSeparator()
             menu.addAction("打印…", self.print_pdf)
-            menu.addAction("恢复未保存的本地副本…", self.recover_local_copy)
+            menu.addAction("恢复未保存的副本…", self.recover_local_copy)
             recent = menu.addMenu("最近打开")
             self._recent_menu = recent
             self._refresh_recent_menu()
@@ -1809,7 +1804,7 @@ class MainWindow(QMainWindow):
             finally:
                 temporary.unlink(missing_ok=True)
         except Exception as error:
-            self._set_status(f"本地恢复副本未能写入：{describe_error(error)}", 5000)
+            self._set_status(f"恢复副本未能写入：{describe_error(error)}", 5000)
 
     def _clear_recovery(self, path):
         for file in self._recovery_files(path):
@@ -1835,7 +1830,7 @@ class MainWindow(QMainWindow):
             except (ValueError, OSError, TypeError):
                 continue
         if not records:
-            QMessageBox.information(self, "本地恢复", "没有可恢复的未保存副本。")
+            QMessageBox.information(self, "恢复", "没有可恢复的未保存副本。")
             return
         records.sort(key=lambda entry: entry[1].stat().st_mtime, reverse=True)
         labels = [f"{Path(data['original']).name}  ·  {data['original']}" for data, _ in records]
@@ -1849,7 +1844,7 @@ class MainWindow(QMainWindow):
             return
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        output, _ = QFileDialog.getSaveFileName(self, "将恢复副本保存到本地", str(Path(data['original']).with_name(Path(data['original']).stem + "-恢复.pdf")), "PDF 文件 (*.pdf)")
+        output, _ = QFileDialog.getSaveFileName(self, "保存恢复副本", str(Path(data['original']).with_name(Path(data['original']).stem + "-恢复.pdf")), "PDF 文件 (*.pdf)")
         if not output: return
         try:
             destination = Path(output).expanduser().resolve()
@@ -2159,9 +2154,9 @@ class MainWindow(QMainWindow):
             if not player.speak(text):
                 return
             self._set_status(
-                f"正在本地朗读 {label}（{self._speech_index}/{len(self._speech_pages)}）；可随时停止")
+                f"正在朗读 {label}（{self._speech_index}/{len(self._speech_pages)}）；可随时停止")
             return
-        self._set_status("本地朗读已完成", 4000)
+        self._set_status("朗读已完成", 4000)
         self.stop_speech()
 
     def _speech_chunk_finished(self):
@@ -2169,7 +2164,7 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self._speak_next_chunk)
 
     def _speech_failed(self, message):
-        self._set_status(f"本地朗读失败：{message}", 6000)
+        self._set_status(f"朗读失败：{message}", 6000)
         self.stop_speech()
 
     def stop_speech(self):
@@ -4153,7 +4148,7 @@ class MainWindow(QMainWindow):
         draft.dispose()
         self._after_edit()
         self._refresh_actions()
-        self._set_status("文字批注已添加，可撤销或保存到本地", 4000)
+        self._set_status("文字批注已添加，可撤销或保存", 4000)
 
     def _cancel_text_annotation(self):
         draft = getattr(self, "_active_text_annotation", None)
@@ -4979,7 +4974,7 @@ class MainWindow(QMainWindow):
         listing = QListWidget()
         layout.addWidget(listing)
         controls = QHBoxLayout()
-        add = QPushButton("添加本地文件…")
+        add = QPushButton("添加文件…")
         extract = QPushButton("提取到…")
         remove = QPushButton("删除附件")
         close = QPushButton("关闭")
@@ -5384,7 +5379,7 @@ class MainWindow(QMainWindow):
             except Exception:
                 batch.cancel()
                 raise
-            self._set_status(f"已提取 {len(targets)} 张图片到本地文件夹", 5000)
+            self._set_status(f"已提取 {len(targets)} 张图片到文件夹", 5000)
             QMessageBox.information(
                 self, "提取图片完成",
                 f"已导出 {len(targets)} 张图片。\n保存位置：{spec['directory']}",
@@ -5645,9 +5640,9 @@ class MainWindow(QMainWindow):
             return
         if not self._resolve_pending_inline_edits():
             return
-        certificate, _ = QFileDialog.getOpenFileName(self, "选择本地 PKCS#12/PFX 证书", str(Path.home()), "证书 (*.p12 *.pfx)")
+        certificate, _ = QFileDialog.getOpenFileName(self, "选择 PKCS#12/PFX 证书", str(Path.home()), "证书 (*.p12 *.pfx)")
         if not certificate: return
-        password, ok = QInputDialog.getText(self, "证书密码", "本地证书密码（不会保存）：", QLineEdit.EchoMode.Password)
+        password, ok = QInputDialog.getText(self, "证书密码", "证书密码（不会保存）：", QLineEdit.EchoMode.Password)
         if not ok: return
         dialog = DigitalSignatureDialog(self.page_number, self, document=self.document)
         if dialog.exec() != QDialog.DialogCode.Accepted: return
@@ -5671,7 +5666,7 @@ class MainWindow(QMainWindow):
             self.document.close(); self.document = PdfDocument(result)
             self.page_number = min(self.page_number, self.document.page_count - 1)
             self._rebuild_thumbnails(); self.show_page(self.page_number)
-            QMessageBox.information(self, "签名完成", f"已使用本地证书签名并另存为：\n{result}\n\n后续修改会改变签名状态。")
+            QMessageBox.information(self, "签名完成", f"已使用证书签名并另存为：\n{result}\n\n后续修改会改变签名状态。")
         except Exception as error: QMessageBox.critical(self, "签名失败", describe_error(error))
 
     def verify_document(self):
@@ -5715,7 +5710,7 @@ class MainWindow(QMainWindow):
                 self._clear_recovery(self._recovery_original_path)
                 self._recovery_original_path = None
             self._clear_recovery(saved)
-            self._set_status("已保存到本地", 3000)
+            self._set_status("已保存", 3000)
         except Exception as error:
             QMessageBox.critical(self, "保存失败", describe_error(error))
         self._refresh_actions()
@@ -5725,7 +5720,7 @@ class MainWindow(QMainWindow):
         if self.document.is_signed:
             return self.document.save(destination)
         revision = self.document._revision
-        progress = QProgressDialog("正在准备本地 PDF 快照…", "取消", 0, 0, self)
+        progress = QProgressDialog("正在准备 PDF 快照…", "取消", 0, 0, self)
         progress.setWindowTitle("保存 PDF")
         progress.setWindowModality(Qt.WindowModality.WindowModal)
         progress.setMinimumDuration(0)
@@ -5801,7 +5796,7 @@ class MainWindow(QMainWindow):
                 if previous_path:
                     self._clear_recovery(previous_path)
                 self._clear_recovery(saved)
-                self._set_status("副本已保存到本地", 3000)
+                self._set_status("副本已保存", 3000)
             except Exception as error:
                 QMessageBox.critical(self, "另存失败", describe_error(error))
             self._refresh_actions()
@@ -5960,7 +5955,7 @@ class MainWindow(QMainWindow):
             if button is not None and button.isEnabled() != enabled:
                 button.setEnabled(enabled)
         title = (self.document.path.name if self.document and self.document.path
-                 else "未命名.pdf" if self.document else "本地 PDF 编辑器")
+                 else "未命名.pdf" if self.document else "PDF Studio")
         if hasattr(self, "document_title"):
             title_label = (self.document.path.name if self.document and self.document.path
                            else "未命名.pdf" if self.document else "未打开文档")
@@ -5975,7 +5970,7 @@ class MainWindow(QMainWindow):
             "手型", "选择", "新建 PDF", "打开文件", "保存", "另存为", "打印", "播放",
             "阅读模式", "批注显示", "适合页面", "适合宽度", "实际大小",
             "单页", "双页", "连续阅读", "查找文本",
-            "提取文本", "提取图片", "本地朗读", "停止朗读", "验证签名",
+            "提取文本", "提取图片", "朗读", "停止朗读", "验证签名",
             "全屏", "文档属性",
         }
         for button, label in getattr(self, "_ribbon_tools", ()):

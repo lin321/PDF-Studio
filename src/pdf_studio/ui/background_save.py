@@ -37,7 +37,7 @@ class PdfSaveWorker(QThread):
         try:
             if not self.destination.parent.is_dir():
                 raise FileNotFoundError("目标文件夹不存在")
-            self.stage_changed.emit("正在准备本地保存文件…")
+            self.stage_changed.emit("正在准备保存文件…")
             self._temporary = TemporaryDirectory(
                 prefix=".pdf-studio-save-stage-", dir=self.destination.parent)
             directory = Path(self._temporary.name)

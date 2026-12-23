@@ -75,11 +75,11 @@ class AttachmentManagerTest(unittest.TestCase):
         def drive_dialog(dialog):
             listing = dialog.findChild(QListWidget)
             buttons = {button.text(): button for button in dialog.findChildren(QPushButton)}
-            buttons["添加本地文件…"].click()
+            buttons["添加文件…"].click()
             self.assertEqual(listing.count(), 1)
             self.assertIn("notes.txt", listing.item(0).text())
 
-            buttons["添加本地文件…"].click()
+            buttons["添加文件…"].click()
             self.assertEqual(listing.count(), 1)
 
             listing.setCurrentRow(0)
@@ -135,7 +135,7 @@ class AttachmentManagerTest(unittest.TestCase):
 
         def drive_dialog(dialog):
             buttons = {button.text(): button for button in dialog.findChildren(QPushButton)}
-            buttons["添加本地文件…"].click()
+            buttons["添加文件…"].click()
             buttons["关闭"].click()
 
         with patch("pdf_studio.ui.main_window.QFileDialog.getOpenFileNames",
@@ -157,7 +157,7 @@ class AttachmentManagerTest(unittest.TestCase):
             self.window.document.close()
             self.window.document = None
             buttons = {button.text(): button for button in dialog.findChildren(QPushButton)}
-            buttons["添加本地文件…"].click()
+            buttons["添加文件…"].click()
 
         with patch("pdf_studio.ui.main_window.QFileDialog.getOpenFileNames",
                    side_effect=AssertionError("picker must not open without a document")), \

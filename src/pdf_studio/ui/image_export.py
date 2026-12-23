@@ -142,7 +142,7 @@ class ExtractImagesDialog(QDialog):
         if not selected:
             raise ValueError("请至少选择一张图片")
         if not directory.is_dir():
-            raise ValueError("请选择有效的本地保存文件夹")
+            raise ValueError("请选择有效的保存文件夹")
         return {"items": selected, "directory": directory,
                 "format": self.format.currentData()}
 
