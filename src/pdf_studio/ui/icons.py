@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QFont, QIcon, QIconEngine, QPainter, QPainterP
 
 
 ICON_NAMES = {
-    "打开": "open", "保存": "save", "打印": "print", "撤销": "undo", "重做": "redo",
+    "新建 PDF": "new_pdf", "打开": "open", "保存": "save", "打印": "print", "撤销": "undo", "重做": "redo",
     "打开文件": "open", "播放": "play", "夜间阅读": "moon", "阅读模式": "moon", "适合页面": "fit",
     "适合宽度": "fit_width", "实际大小": "actual_size",
     "旋转文档": "rotate", "单页": "single", "双页": "double", "连续阅读": "continuous",
@@ -109,6 +109,10 @@ def line_icon(name):
     elif key == "open":
         line([(6, 15), (6, 9), (18, 9), (22, 14), (37, 14), (37, 20)])
         line([(6, 15), (6, 35), (34, 35), (39, 19), (12, 19), (6, 35)])
+    elif key == "new_pdf":
+        page()
+        line([(34, 29), (42, 29)])
+        line([(38, 25), (38, 33)])
     elif key == "import":
         page()
         arrow([(5, 24), (22, 24)])

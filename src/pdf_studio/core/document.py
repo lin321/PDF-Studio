@@ -1190,6 +1190,18 @@ class PdfDocument:
         width, height = float(width), float(height)
         if not 1 <= width <= 14400 or not 1 <= height <= 14400:
             raise ValueError("页面宽度和高度必须在 1 到 14400 磅之间")
+        # MuPDF cannot serialize a zero-page document, so the first page of a
+        # new in-memory PDF needs a small direct transaction. A blank document
+        # is not a user-visible state, and there is no meaningful zero-page
+        # undo target; the new page still becomes dirty and all later edits use
+        # the normal snapshot-backed history.
+        if self.page_count == 0:
+            self._document.new_page(pno=0, width=width, height=height)
+            self._undo.clear()
+            self._redo.clear()
+            self._revision = self._next_revision
+            self._next_revision += 1
+            return
         with self._edit():
             self._document.new_page(pno=before, width=width, height=height)
 

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem,
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
     QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton,
-    QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
+    QListView, QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from pdf_studio.core.document import parse_pages
@@ -215,6 +215,148 @@ class InsertBlankPagesDialog(QDialog):
             "width": self.width_mm.value() * 72 / 25.4,
             "height": self.height_mm.value() * 72 / 25.4,
         }
+
+
+class CreatePdfDialog(QDialog):
+    """Choose the page size for a new, editable PDF document."""
+
+    _SIZES_MM = {
+        "A3": (297.0, 420.0),
+        "A4": (210.0, 297.0),
+        "A5": (148.0, 210.0),
+        "B4": (250.0, 353.0),
+        "B5": (176.0, 250.0),
+        "美式信纸": (215.9, 279.4),
+        "美式法律纸": (215.9, 355.6),
+    }
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("新建 PDF")
+        self.setFixedWidth(430)
+        self.setStyleSheet("""
+            QDialog { background:#ffffff; }
+            QLabel { color:#333b48; font-size:13px; }
+            QComboBox, QDoubleSpinBox {
+                min-height:32px; border:1px solid #d8dee8; border-radius:7px;
+                padding:0 9px; background:#fff; color:#252b35; font-size:13px;
+            }
+            QComboBox:focus, QDoubleSpinBox:focus { border:1px solid #cf2d69; }
+            QComboBox::drop-down {
+                subcontrol-origin:padding; subcontrol-position:top right;
+                width:28px; border:0; border-top-right-radius:7px;
+                border-bottom-right-radius:7px; background:transparent;
+            }
+            QComboBox::drop-down:hover { background:#f3f5f8; }
+            QComboBox QAbstractItemView {
+                min-width:194px; max-height:270px; padding:5px;
+                border:1px solid #d8dee8; border-radius:8px;
+                background:#ffffff; color:#333b48; font-size:13px;
+                outline:0; selection-background-color:#fbe8ef;
+                selection-color:#c91654;
+            }
+            QComboBox QAbstractItemView::item {
+                min-height:27px; padding:4px 10px; border-radius:5px;
+            }
+            QComboBox QAbstractItemView::item:hover { background:#f6f7f9; }
+            QComboBox QAbstractItemView::item:selected {
+                background:#fbe8ef; color:#c91654;
+            }
+            QPushButton {
+                min-height:32px; padding:0 14px; border:1px solid #d8dee8;
+                border-radius:7px; background:#fff; color:#333b48;
+            }
+            QPushButton#primary { background:#cf2d69; color:#fff; border-color:#cf2d69; }
+        """)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(22, 18, 22, 18)
+        root.setSpacing(14)
+        title = QLabel("设置页面")
+        title.setStyleSheet("font-size:17px;font-weight:700;color:#202733")
+        root.addWidget(title)
+
+        form = QFormLayout()
+        form.setHorizontalSpacing(16)
+        form.setVerticalSpacing(12)
+        root.addLayout(form)
+        self.paper_size = QComboBox()
+        self.paper_size.setMinimumWidth(194)
+        self.paper_size.setMaxVisibleItems(8)
+        paper_view = QListView(self.paper_size)
+        paper_view.setUniformItemSizes(True)
+        paper_view.setSpacing(1)
+        paper_view.setMinimumWidth(194)
+        self.paper_size.setView(paper_view)
+        self.paper_size.addItems([*self._SIZES_MM, "自定义"])
+        self.paper_size.setCurrentText("A4")
+        form.addRow("纸张大小", self.paper_size)
+        self.orientation = QComboBox()
+        self.orientation.addItems(["纵向", "横向"])
+        form.addRow("方向", self.orientation)
+
+        dimensions = QWidget()
+        dimensions_layout = QHBoxLayout(dimensions)
+        dimensions_layout.setContentsMargins(0, 0, 0, 0)
+        dimensions_layout.setSpacing(8)
+        self.width_mm = InsertBlankPagesDialog._dimension_spin()
+        self.height_mm = InsertBlankPagesDialog._dimension_spin()
+        dimensions_layout.addWidget(QLabel("宽"))
+        dimensions_layout.addWidget(self.width_mm)
+        dimensions_layout.addWidget(QLabel("高"))
+        dimensions_layout.addWidget(self.height_mm)
+        form.addRow("自定义尺寸", dimensions)
+
+        self.preview = QLabel()
+        self.preview.setObjectName("createPdfPreview")
+        self.preview.setStyleSheet(
+            "color:#697487;padding:10px;background:#f6f7f9;border-radius:7px")
+        root.addWidget(self.preview)
+        self.paper_size.currentTextChanged.connect(self._paper_changed)
+        self.orientation.currentIndexChanged.connect(self._orientation_changed)
+        self.width_mm.valueChanged.connect(self._refresh_preview)
+        self.height_mm.valueChanged.connect(self._refresh_preview)
+        self._paper_changed(self.paper_size.currentText())
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("取消")
+        create = buttons.addButton("创建 PDF", QDialogButtonBox.ButtonRole.AcceptRole)
+        create.setObjectName("primary")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        root.addWidget(buttons)
+
+    def _paper_changed(self, name):
+        if name != "自定义":
+            width, height = self._SIZES_MM[name]
+            if self.orientation.currentText() == "横向":
+                width, height = max(width, height), min(width, height)
+            else:
+                width, height = min(width, height), max(width, height)
+            self.width_mm.setValue(width)
+            self.height_mm.setValue(height)
+        custom = name == "自定义"
+        self.width_mm.setEnabled(custom)
+        self.height_mm.setEnabled(custom)
+        self._refresh_preview()
+
+    def _orientation_changed(self, _index):
+        width, height = self.width_mm.value(), self.height_mm.value()
+        if self.orientation.currentText() == "横向" and height > width:
+            self.width_mm.setValue(height)
+            self.height_mm.setValue(width)
+        elif self.orientation.currentText() == "纵向" and width > height:
+            self.width_mm.setValue(height)
+            self.height_mm.setValue(width)
+        self._refresh_preview()
+
+    def _refresh_preview(self, *_args):
+        self.preview.setText(
+            f"每页 {self.width_mm.value():g} × {self.height_mm.value():g} 毫米"
+            f"（{self.orientation.currentText()}）")
+
+    def page_size_points(self):
+        return (self.width_mm.value() * 72 / 25.4,
+                self.height_mm.value() * 72 / 25.4)
 
 
 class ExtractPagesDialog(QDialog):

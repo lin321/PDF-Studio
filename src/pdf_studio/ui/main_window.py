@@ -31,7 +31,7 @@ from pdf_studio.ui.reading_scroll import ReadingScrollArea
 from pdf_studio.ui.text_annotation import InlineTextAnnotation
 from pdf_studio.ui.page_text import InlinePageText, PageTextToolbar
 from pdf_studio.ui.page_operations import (
-    AddPagesDialog, ExtractPagesDialog, InsertBlankPagesDialog,
+    AddPagesDialog, CreatePdfDialog, ExtractPagesDialog, InsertBlankPagesDialog,
     PageSizeDialog, SplitDocumentDialog, SplitPageDialog,
 )
 from pdf_studio.ui.page_replacement import ReplacePagesDialog
@@ -1298,16 +1298,21 @@ class MainWindow(QMainWindow):
             self._thumbnail_timer.start()
 
     def _make_menus(self):
-        for title, shortcut, handler in (("打开", QKeySequence.StandardKey.Open, self.open_pdf),
+        for title, shortcut, handler in (("新建 PDF", QKeySequence.StandardKey.New, self.new_pdf),
+                                         ("打开", QKeySequence.StandardKey.Open, self.open_pdf),
                                          ("保存", QKeySequence.StandardKey.Save, self.save_pdf),
                                          ("另存为", QKeySequence.StandardKey.SaveAs, self.save_as),
                                          ("复制", QKeySequence.StandardKey.Copy, self.copy_selection),
                                          ("撤销", QKeySequence.StandardKey.Undo, self.undo),
                                          ("重做", QKeySequence.StandardKey.Redo, self.redo)):
             action = QAction(title, self)
+            if title == "新建 PDF":
+                action.setIcon(line_icon("新建 PDF"))
             action.setShortcut(shortcut)
             action.triggered.connect(handler)
             self.addAction(action)
+            if title == "新建 PDF":
+                self.action_new_pdf = action
             if title in ("撤销", "重做"):
                 setattr(self, "action_undo" if title == "撤销" else "action_redo", action)
 
@@ -1487,6 +1492,7 @@ class MainWindow(QMainWindow):
         select.setChecked(True)
         if index == 0:
             row = self._group(layout, "文件")
+            self._tool(row, "", "新建 PDF", self.new_pdf)
             self._tool(row, "▧", "打开文件", self.open_pdf)
             self._tool(row, "▣", "保存", self.save_pdf)
             self._tool(row, "⎙", "打印", self.print_pdf)
@@ -1685,6 +1691,8 @@ class MainWindow(QMainWindow):
         if menu is None:
             from PySide6.QtWidgets import QMenu
             menu = QMenu(self)
+            menu.addAction(self.action_new_pdf)
+            menu.addSeparator()
             menu.addAction("打开…", self.open_pdf, QKeySequence.StandardKey.Open)
             menu.addAction("保存", self.save_pdf, QKeySequence.StandardKey.Save)
             menu.addAction("另存为…", self.save_as, QKeySequence.StandardKey.SaveAs)
@@ -2318,6 +2326,102 @@ class MainWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "打开 PDF", str(Path.home()), "PDF 文件 (*.pdf)")
         if not path: return
         self._open_path(path)
+
+    def new_pdf(self):
+        """Create an editable one-page PDF and make it the active document."""
+        setup = CreatePdfDialog(self)
+        if setup.exec() != QDialog.DialogCode.Accepted:
+            return False
+        width, height = setup.page_size_points()
+
+        if not self._resolve_pending_inline_edits():
+            return False
+
+        previous = self.document
+        answer = None
+        if previous and previous.dirty:
+            answer = QMessageBox.question(
+                self, "未保存的修改", "当前 PDF 有未保存的修改，要先保存吗？",
+                QMessageBox.StandardButton.Save
+                | QMessageBox.StandardButton.Discard
+                | QMessageBox.StandardButton.Cancel)
+            if answer == QMessageBox.StandardButton.Cancel:
+                return False
+            if answer == QMessageBox.StandardButton.Save:
+                try:
+                    if previous.path is None:
+                        self.save_as()
+                        if previous.dirty:
+                            return False
+                    elif self._save_document_to(previous.path) is None:
+                        return False
+                    self._clear_recovery(self._recovery_original_path or previous.path)
+                    self._clear_recovery(previous.path)
+                except Exception as error:
+                    QMessageBox.critical(self, "保存失败", describe_error(error))
+                    return False
+
+        try:
+            created = PdfDocument()
+            created.insert_blank(0, width, height)
+        except Exception as error:
+            if "created" in locals():
+                created.close()
+            QMessageBox.warning(self, "创建 PDF 失败", describe_error(error))
+            return False
+
+        discard_previous = bool(
+            previous and previous.dirty
+            and answer == QMessageBox.StandardButton.Discard)
+        self.stop_speech()
+        self._reading_state_timer.stop()
+        if previous:
+            self._save_reading_state(sync=True)
+        self.cancel_tool()
+        self._cancel_search()
+        self._clear_search_results()
+        if discard_previous:
+            if self._recovery_original_path:
+                self._clear_recovery(self._recovery_original_path)
+            if previous.path:
+                self._clear_recovery(previous.path)
+        self._recovery_original_path = None
+
+        self.document = created
+        self.page_number = 0
+        self._view_mode = "single"
+        self._fit_mode = "page"
+        self.zoom = .95
+        self._fit_reference = (created, 0)
+        self._sync_zoom_controls()
+        self.scroll.paginated = True
+        self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.view_combo.blockSignals(True)
+        self.view_combo.setCurrentIndex(0)
+        self.view_combo.blockSignals(False)
+        self.search_hits.clear()
+        self._selected_text = ""
+        self._selected_text_page = None
+        if previous:
+            previous.close()
+        self.annotations_visible = True
+        self._sync_persistent_tool_states()
+        self.thumb_panel.setFixedWidth(252)
+        self.thumb_panel.setVisible(True)
+        self.thumb_zoom.show()
+        self.sidebar_stack.setCurrentWidget(self.thumbnails)
+        self._sidebar_panel = "缩略图"
+        self.sidebar_title.setText("缩略图")
+        self.bookmark_actions.setVisible(False)
+        self._sync_sidebar_buttons()
+        self._rebuild_thumbnails()
+        self.show_page(0)
+        if self._page_manager_active:
+            self._refresh_page_manager()
+            self.page_manager_title.setText("页面整理")
+        self._refresh_actions()
+        self._set_status("已创建空白 PDF；可添加文字、图片、批注和页面", 5000)
+        return True
 
     def _open_path(self, path):
         if not self._resolve_pending_inline_edits():
@@ -5855,17 +5959,20 @@ class MainWindow(QMainWindow):
                                 (self.header_redo_button, redo_enabled)):
             if button is not None and button.isEnabled() != enabled:
                 button.setEnabled(enabled)
-        title = self.document.path.name if self.document else "本地 PDF 编辑器"
+        title = (self.document.path.name if self.document and self.document.path
+                 else "未命名.pdf" if self.document else "本地 PDF 编辑器")
         if hasattr(self, "document_title"):
-            title_label = self.document.path.name if self.document else "未打开文档"
-            title_tooltip = str(self.document.path) if self.document else ""
+            title_label = (self.document.path.name if self.document and self.document.path
+                           else "未命名.pdf" if self.document else "未打开文档")
+            title_tooltip = (str(self.document.path)
+                             if self.document and self.document.path else "")
             if self.document_title.text() != title_label:
                 self.document_title.setText(title_label)
             if self.document_title.toolTip() != title_tooltip:
                 self.document_title.setToolTip(title_tooltip)
         signed = bool(self.document and self.document.is_signed)
         safe_signed_actions = {
-            "手型", "选择", "打开文件", "保存", "另存为", "打印", "播放",
+            "手型", "选择", "新建 PDF", "打开文件", "保存", "另存为", "打印", "播放",
             "阅读模式", "批注显示", "适合页面", "适合宽度", "实际大小",
             "单页", "双页", "连续阅读", "查找文本",
             "提取文本", "提取图片", "本地朗读", "停止朗读", "验证签名",
